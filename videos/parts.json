@@ -1,0 +1,17 @@
+{
+  "partSize": 4194304,
+  "clips": {
+    "journey-e18": {
+      "size": 142452767,
+      "sha256": "07e2a9c026ab98fca523ff96c070a351ad6989ebd9bc766d4be788615123df38"
+    },
+    "oz-scarecrow": {
+      "size": 190312475,
+      "sha256": "654673fe48f46ceb29b3951864a24df2800e5e22009116732d4a81fd4b5cbfca"
+    },
+    "twelve-oaks": {
+      "size": 165332923,
+      "sha256": "edb89c20bcc94f0264d871b981cef328dccd989dde8cbb08cea5379111cd59c8"
+    }
+  }
+}

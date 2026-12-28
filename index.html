@@ -1,1 +1,169 @@
-hello world
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stream-STVSR | Real-Time Streaming Space-Time Video Super-Resolution with Diffusion Models</title>
+  <meta name="description" content="Stream-STVSR restores spatial detail and increases frame rate in real time. Explore synchronized videos, the method, qualitative comparisons and code.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="figures/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/main.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5m-10 5h6m-6 4h5"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path d="M3 18v-6q0-7 7-7v3q-4 0-4 4h4v6zm11 0v-6q0-7 7-7v3q-4 0-4 4h4v6z"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M4 16H3V2h13v2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="wipe" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+</svg>
+<div class="layout">
+  <header class="topbar">
+    <div class="masthead">
+      <a class="brand" href="#overview"><img src="figures/mark.svg" width="44" height="37" alt="">Stream-STVSR</a>
+      <button class="menu" type="button" aria-label="Toggle section menu" aria-controls="contents" aria-expanded="false"><span>Overview</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <nav id="contents" aria-label="Sections">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#video-results">Video results</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#comparisons">Qualitative comparisons</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <header id="overview">
+      <h1><span>Stream-STVSR</span>Real-Time Streaming <span class="term">Space-Time</span> Video <span class="term">Super-Resolution</span> with Diffusion Models</h1>
+      <div class="authors">
+        <a href="mailto:sunpl@lamda.nju.edu.cn">Peilin Sun<sup>1,2,3,†</sup></a>
+        <a href="mailto:wangguohua@alibaba-inc.com">Guo-Hua Wang<sup>3,*</sup></a>
+        <span>Xiaohao Chen<sup>3</sup></span>
+        <span>Qing-Guo Chen<sup>3</sup></span>
+        <span>Zhao Xu<sup>3</sup></span>
+        <span>Weihua Luo<sup>3</sup></span>
+      </div>
+      <div class="affiliations">
+        <span><sup>1</sup>School of Artificial Intelligence, Nanjing University</span>
+        <span><sup>2</sup>National Key Laboratory of Novel Software Technology, Nanjing University</span>
+        <span><sup>3</sup>Alibaba Group</span>
+      </div>
+      <div class="notes"><span><sup>†</sup>Work done during an internship at Alibaba Cloud Computing</span><span><sup>*</sup>Corresponding author</span></div>
+      <div class="links">
+        <a href="https://arxiv.org/abs/2612.14373" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper</a>
+        <a href="https://github.com/ATH-MaaS/Stream-STVSR" target="_blank" rel="noopener"><svg><use href="#code"/></svg>Code</a>
+        <a href="https://huggingface.co/ATH-MaaS/Stream-STVSR" target="_blank" rel="noopener"><svg><use href="#cube"/></svg>Model</a>
+        <a href="#citation"><svg><use href="#quote"/></svg>Cite</a>
+      </div>
+      <figure class="teaser">
+        <button class="zoom" type="button" aria-label="Enlarge Figure 1">
+          <img src="figures/teaser.png" width="2476" height="715" fetchpriority="high" alt="Figure 1. Perceptual quality versus time per input frame on RealVSR and a split view of the low-resolution input and Stream-STVSR-Tiny output.">
+        </button>
+        <figcaption>Stream-STVSR turns <strong>270p video at 24 FPS</strong> into <strong>1080p video at 48 FPS</strong> in real time.</figcaption>
+      </figure>
+    </header>
+    <section id="video-results">
+      <h2>Video results</h2>
+      <div class="tabs" id="clips" role="group" aria-label="Choose a video">
+        <button aria-pressed="true" data-id="twelve-oaks">Gone with the Wind</button>
+        <button aria-pressed="false" data-id="oz-scarecrow">The Wizard of Oz</button>
+        <button aria-pressed="false" data-id="journey-e18">Journey to the West</button>
+      </div>
+      <article class="player" aria-label="Video comparison">
+        <div class="wipe">
+          <img class="output-poster poster" alt="" src="videos/twelve-oaks/output.jpg">
+          <video class="output" muted playsinline preload="none" aria-label="Stream-STVSR-Tiny output"></video>
+          <img class="input-poster poster" alt="" src="videos/twelve-oaks/input.jpg">
+          <video class="input" muted playsinline preload="none" aria-label="Low-resolution input"></video>
+          <span class="side left">LR input</span>
+          <span class="side right">Stream-STVSR-Tiny</span>
+          <div class="divider"><svg><use href="#wipe"/></svg></div>
+          <input class="split" type="range" min="0" max="100" step="0.1" value="50" aria-label="Share of the image showing the low-resolution input">
+          <button class="bigplay" aria-label="Play comparison"><svg><use href="#play"/></svg></button>
+          <p class="status" role="status" hidden></p>
+        </div>
+        <div class="controls">
+          <button class="play" aria-label="Play"><svg><use href="#play"/></svg></button>
+          <input class="timeline" type="range" min="0" max="101680" value="0" aria-label="Playback position">
+          <output class="clock">0:00 / 1:41</output>
+          <select class="quality" aria-label="Playback resolution" title="720p preview or original 1440p output">
+            <option value="light">720p</option>
+            <option value="native">1440p</option>
+          </select>
+          <button class="fullscreen" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
+        </div>
+      </article>
+      <div class="player-note"><span id="clip-detail"></span><span>Drag the divider to compare both sides.</span></div>
+    </section>
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>Space-time video super-resolution (STVSR) aims to increase both the spatial resolution and frame rate of videos. Existing diffusion-based methods achieve strong restoration quality, but their high inference cost limits real-time processing of continuous video streams. To address this limitation, we propose Stream-STVSR, to the best of our knowledge, the first diffusion-based framework for real-time streaming STVSR. Stream-STVSR aggregates temporal context through block-causal modeling, restores the input frames at high resolution in a single step, and uses them to guide intermediate frame generation.</p>
+      <p>To exploit spatial priors from image super-resolution models, we introduce rolling reference memory (RRM) and image prior distillation (IPD). RRM enhances selected input frames with an image super-resolution model and keeps the latest reference available to subsequent chunks even after it leaves the history window. IPD transfers spatial priors from an image super-resolution teacher to the video model, improving detail restoration and perceptual quality. Experiments on both synthetic and real-world benchmarks show that Stream-STVSR achieves competitive perceptual quality while delivering 1080p video at 48 FPS in real time, 40.3× faster than existing diffusion-based STVSR methods such as OSDEnhancer.</p>
+    </section>
+    <section id="method">
+      <h2>Method</h2>
+      <figure id="streaming-inference">
+        <figcaption>
+          <h3>Streaming inference</h3>
+          <p>Stream-STVSR can double the frame rate without running diffusion on the extra frames. The Diffusion Transformer (DiT) restores each incoming chunk in one step using recent history and the latest enhanced reference frame. While the DiT processes the next chunk, the interpolator fills in the gaps between restored frames.</p>
+        </figcaption>
+        <button class="zoom" aria-label="Enlarge the streaming inference diagram">
+          <img src="figures/streaming.png" loading="lazy" width="2476" height="1530" alt="The streaming timeline and the processing of one chunk, from low-resolution inputs to restored endpoints and interpolated frames.">
+        </button>
+      </figure>
+      <figure id="training-pipeline">
+        <figcaption>
+          <h3>Three-stage training</h3>
+          <p>We first train the DiT to reconstruct high-resolution latents, then fine-tune it on decoded frames to recover fine detail and reduce flicker. In the final stage, we jointly fine-tune the DiT and the interpolator on the full sequence, including both restored and interpolated frames.</p>
+        </figcaption>
+        <button class="zoom" aria-label="Enlarge the three-stage training diagram">
+          <img src="figures/training.png" loading="lazy" width="3240" height="1911" alt="Latent reconstruction, pixel-space fine-tuning and joint fine-tuning of restoration and frame interpolation.">
+        </button>
+      </figure>
+    </section>
+    <section id="comparisons">
+      <h2>Qualitative comparisons</h2>
+      <div class="tabs" id="scenes" role="group" aria-label="Choose a scene">
+        <button aria-pressed="true" data-id="tiger">Tiger</button>
+        <button aria-pressed="false" data-id="stone-wall">Stone wall</button>
+        <button aria-pressed="false" data-id="harbor">Harbor</button>
+      </div>
+      <div class="examples">
+        <div class="scene"><img alt="Selected scene with the comparison area marked in blue" loading="lazy"><span></span></div>
+        <div class="crops"></div>
+      </div>
+    </section>
+    <section id="citation">
+      <div class="heading"><h2>Citation</h2><button class="copy"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+      <pre><code id="bibtex">@article{sun2026stream-stvsr,
+  title   = {{Stream-STVSR}: Real-Time Streaming Space-Time Video Super-Resolution with Diffusion Models},
+  author  = {Sun, Peilin and Wang, Guo-Hua and Chen, Xiaohao and Chen, Qing-Guo and Xu, Zhao and Luo, Weihua},
+  journal = {arXiv preprint arXiv:2612.14373},
+  year    = {2026}
+}</code></pre>
+    </section>
+    <footer>
+      <span>Website design inspired by <a href="https://h-oliday.github.io/SwiftVR/" target="_blank" rel="noopener">SwiftVR</a>.</span>
+      <a href="#overview">Back to top <svg><use href="#arrow"/></svg></a>
+    </footer>
+  </main>
+</div>
+<dialog id="viewer" aria-label="Enlarged figure">
+  <div class="view-tools">
+    <span id="view-label" aria-live="polite"></span>
+    <button class="prev" aria-label="Previous method">‹</button><button class="next" aria-label="Next method">›</button>
+    <button class="close" aria-label="Close enlarged figure"><svg><use href="#close"/></svg></button>
+  </div>
+  <img alt="">
+</dialog>
+</body>
+</html>
